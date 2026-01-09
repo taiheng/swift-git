@@ -1,0 +1,74 @@
+//
+//  CommitCommand.swift
+//  jit
+//
+//  Created by Tai Heng on 2025-07-31.
+//
+
+import ArgumentParser
+import Foundation
+
+enum CommitError: Error, CustomStringConvertible {
+    case missingName
+    case missingEmail
+
+    var description: String {
+        switch self {
+        case .missingName:
+            return "Missing GIT_AUTHOR_NAME in environment"
+
+        case .missingEmail:
+            return "Missing GIT_AUTHOR_EMAIL in environment"
+        }
+    }
+}
+
+struct CommitCommand: ParsableCommand {
+    static let configuration = CommandConfiguration(
+        commandName: "commit"
+    )
+
+    mutating func run() throws {
+        let foundationEnv = ProcessInfo().environment
+
+        guard let name = foundationEnv["GIT_AUTHOR_NAME"] else {
+            throw CommitError.missingName
+        }
+        guard let email = foundationEnv["GIT_AUTHOR_EMAIL"] else {
+            throw CommitError.missingEmail
+        }
+
+        let fileHandler = FileHandler()
+        let workspace = Workspace(fileHandler: fileHandler)
+        let database = Database(fileHandler: fileHandler, path: fileHandler.objectPath())
+
+        let files = workspace.listFiles()
+
+        let entries = try files.compactMap { (file) -> Tree.Entry? in
+            guard let data = workspace.fileData(at: file) else { return nil }
+            guard let blob = try? Blob(data) else { return nil }
+            let entryID = try database.store(blob: blob)
+
+            return Tree.Entry(id: entryID, path: file)
+        }
+
+        let tree = try Tree(entries: entries)
+        let treeID = try database.store(blob: tree)
+
+        let author = Author(name: name, email: email, timestamp: .now)
+        let stdin = FileHandle.standardInput
+        let message = String(data: stdin.availableData, encoding: .utf8) ?? ""
+
+        let commit = try Commit(treeID: treeID.hexEncodedString, author: author, message: message)
+        let commitID = try database.store(blob: commit)
+
+        let repoURL = fileHandler.repoURL()
+        let headURL = repoURL.appending(path: "HEAD")
+        try commitID.hexEncodedString.write(to: headURL,
+                                            atomically: true,
+                                            encoding: .utf8)
+
+        print("\(commitID)")
+        print(commit.message)
+    }
+}

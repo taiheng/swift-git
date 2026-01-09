@@ -1,0 +1,24 @@
+{
+  "originHash" : "5ae20bbb197e57d787d227969ed586c3c9a75cb499e5a68b7edf710068e70847",
+  "pins" : [
+    {
+      "identity" : "swift-argument-parser",
+      "kind" : "remoteSourceControl",
+      "location" : "https://github.com/apple/swift-argument-parser.git",
+      "state" : {
+        "revision" : "309a47b2b1d9b5e991f36961c983ecec72275be3",
+        "version" : "1.6.1"
+      }
+    },
+    {
+      "identity" : "swift-zlib",
+      "kind" : "remoteSourceControl",
+      "location" : "https://github.com/Kosikowski/swift-zlib",
+      "state" : {
+        "revision" : "861dd348811507057d78574d8c09f0f68a89b231",
+        "version" : "0.1.1"
+      }
+    }
+  ],
+  "version" : 3
+}
