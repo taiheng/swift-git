@@ -41,6 +41,7 @@ struct CommitCommand: ParsableCommand {
         let fileHandler = FileHandler()
         let workspace = Workspace(fileHandler: fileHandler)
         let database = Database(fileHandler: fileHandler, path: fileHandler.objectPath())
+        let refs = Refs(fileHandler: fileHandler)
 
         let files = workspace.listFiles()
 
@@ -55,11 +56,12 @@ struct CommitCommand: ParsableCommand {
         let tree = try Tree(entries: entries)
         let treeID = try database.store(blob: tree)
 
+        let parent = refs.readHead()
         let author = Author(name: name, email: email, timestamp: .now)
         let stdin = FileHandle.standardInput
         let message = String(data: stdin.availableData, encoding: .utf8) ?? ""
 
-        let commit = try Commit(treeID: treeID.hexEncodedString, author: author, message: message)
+        let commit = try Commit(parent: parent, treeID: treeID.hexEncodedString, author: author, message: message)
         let commitID = try database.store(blob: commit)
 
         let repoURL = fileHandler.repoURL()
@@ -68,7 +70,14 @@ struct CommitCommand: ParsableCommand {
                                             atomically: true,
                                             encoding: .utf8)
 
-        print("\(commitID)")
-        print(commit.message)
+        try refs.updateHead(commitID: commitID.hexEncodedString)
+
+        if parent == nil {
+            print("(root-commit) \(commitID)")
+            print(commit.message)
+        } else {
+            print("\(commitID)")
+            print(commit.message)
+        }
     }
 }

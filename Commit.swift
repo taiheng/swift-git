@@ -10,12 +10,14 @@ import CryptoKit
 
 struct Commit: Storable {
     let type: ObjectType = .commit
+    let parent: String?
     let treeID: String
     let author: Author
     let message: String
     let data: Data
 
-    init(treeID: String, author: Author, message: String) throws {
+    init(parent: String?, treeID: String, author: Author, message: String) throws {
+        self.parent = parent?.trimmingCharacters(in: .whitespacesAndNewlines)
         self.treeID = treeID
         self.author = author
         self.message = message
@@ -23,6 +25,10 @@ struct Commit: Storable {
         var contentLines: [String] = [
             "tree \(treeID)"
         ]
+
+        if let parent = self.parent, parent.count > 0 {
+            contentLines.append("parent \(parent)")
+        }
 
         contentLines.append(contentsOf: [
             "author \(author.description)",
