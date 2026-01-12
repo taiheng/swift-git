@@ -38,10 +38,11 @@ struct CommitCommand: ParsableCommand {
             throw CommitError.missingEmail
         }
 
-        let fileHandler = FileHandler()
-        let workspace = Workspace(fileHandler: fileHandler)
-        let database = Database(fileHandler: fileHandler, path: fileHandler.objectPath())
-        let refs = Refs(fileHandler: fileHandler)
+        let pathBuilder = PathBuilder()
+        let fileManager = FileManager()
+        let workspace = Workspace(fileManager: fileManager)
+        let database = Database(fileManager: fileManager, path: pathBuilder.objectPath())
+        let refs = Refs(fileManager: fileManager, pathBuilder: pathBuilder)
 
         let files = workspace.listFiles()
 
@@ -64,7 +65,7 @@ struct CommitCommand: ParsableCommand {
         let commit = try Commit(parent: parent, treeID: treeID.hexEncodedString, author: author, message: message)
         let commitID = try database.store(blob: commit)
 
-        let repoURL = fileHandler.repoURL()
+        let repoURL = pathBuilder.repoURL()
         let headURL = repoURL.appending(path: "HEAD")
         try commitID.hexEncodedString.write(to: headURL,
                                             atomically: true,

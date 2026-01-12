@@ -8,17 +8,17 @@
 import Foundation
 
 struct Workspace {
-    let fileHandler: FileHandler
+    let fileManager: FileManager
     let path: String
     let ignore = [".git", ".build", ".swiftpm", ".DS_Store"]
 
-    init(fileHandler: FileHandler = FileHandler(), path: String = "") {
-        self.fileHandler = fileHandler
+    init(fileManager: FileManager, path: String = "") {
+        self.fileManager = fileManager
         self.path = path
     }
 
     func listFiles() -> [String] {
-        let listing = fileHandler.listFiles(at: path)
+        let listing = fileManager.listFiles(at: path)
 
         return listing.filter { path in
             !ignore.map {
@@ -28,6 +28,6 @@ struct Workspace {
     }
 
     func fileData(at path: String) -> Data? {
-        fileHandler.contents(atPath: path)
+        fileManager.contents(atPath: path)
     }
 }

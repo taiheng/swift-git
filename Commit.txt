@@ -1,1 +1,6 @@
-feat: Use HEAD to set parent of new commits
+refactor: Rename FileHandler to PathBuilder
+
+Remove wrapped functions of FileManager and inject that directly
+in objects that require file handling. This struct now
+exclusively helps to build the paths used throughout the
+project.

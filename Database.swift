@@ -10,11 +10,11 @@ import Foundation
 import SwiftZlib
 
 struct Database {
-    let fileHandler: FileHandler
+    let fileManager: FileManager
     let path: URL
 
-    init(fileHandler: FileHandler = FileHandler(), path: URL) {
-        self.fileHandler = fileHandler
+    init(fileManager: FileManager, path: URL) {
+        self.fileManager = fileManager
         self.path = path
     }
 
@@ -37,7 +37,7 @@ struct Database {
         let folderURL = baseURL.appending(component: folderName)
         let fileURL = folderURL.appending(component: fileName)
 
-        try? fileHandler.createDirectory(at: folderURL)
+        try? fileManager.createDirectory(at: folderURL, withIntermediateDirectories: true)
 
         guard let compressed = try? ZLib.compress(content, level: .bestSpeed) else { return }
 

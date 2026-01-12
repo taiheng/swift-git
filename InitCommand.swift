@@ -21,13 +21,15 @@ struct InitCommand: ParsableCommand {
     var path: String?
 
     mutating func run() throws {
-        let initHelper = FileHandler()
-        let gitPath = initHelper.repoURL(from: path ?? "")
+        let pathBuilder = PathBuilder()
+        let fileManager = FileManager()
+        let gitPath = pathBuilder.repoURL(from: path ?? "")
         print("Initializing empty .git repository at \(gitPath.absoluteString)")
 
-        try ["objects", "refs"].forEach { subdir in
+        let directories: [String] = ["objects", "refs"]
+        try directories.forEach { subdir in
             let gitDirectoryURL = gitPath.appending(path: subdir)
-            try initHelper.createDirectory(at: gitDirectoryURL)
+            try fileManager.createDirectory(at: gitDirectoryURL, withIntermediateDirectories: true)
         }
     }
 }

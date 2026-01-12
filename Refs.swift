@@ -8,25 +8,27 @@
 import Foundation
 
 struct Refs {
-    let fileHandler: FileHandler
+    let fileManager: FileManager
+    let pathBuilder: PathBuilder
     let path: String
 
-    init(fileHandler: FileHandler, path: String = ".git") {
-        self.fileHandler = fileHandler
+    init(fileManager: FileManager, pathBuilder: PathBuilder, path: String = ".git") {
+        self.fileManager = fileManager
+        self.pathBuilder = pathBuilder
         self.path = path
     }
 
     func updateHead(commitID: String) throws {
-        let headURL = fileHandler.headPath()
+        let headURL = pathBuilder.headPath()
         try commitID.write(to: headURL,
                            atomically: true,
                            encoding: .utf8)
     }
 
     func readHead() -> String? {
-        let headPath = fileHandler.headPath()
+        let headPath = pathBuilder.headPath()
 
-        guard let headData = fileHandler.contents(atPath: headPath.relativePath) else { return nil }
+        guard let headData = fileManager.contents(atPath: headPath.relativePath) else { return nil }
         guard let headString = String(data: headData, encoding: .utf8) else { return nil }
 
         return headString

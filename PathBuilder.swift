@@ -1,5 +1,5 @@
 //
-//  FileHandler.swift
+//  PathBuilder.swift
 //  BuildingGit
 //
 //  Created by Tai Heng on 2025-07-31.
@@ -7,7 +7,7 @@
 
 import Foundation
 
-struct FileHandler {
+struct PathBuilder {
     let fileManager: FileManager
 
     init(fileManager: FileManager = .default) {
@@ -36,20 +36,18 @@ struct FileHandler {
     func headPath() -> URL {
         return repoURL().appending(path: "HEAD")
     }
+}
 
-    func createDirectory(at url: URL) throws {
-        try fileManager.createDirectory(at: url, withIntermediateDirectories: true)
-    }
-
-    func listFiles(at path: String = "") -> [String] {
-        let path = path.isEmpty ? fileManager.currentDirectoryPath : path
-        guard let enumerator = fileManager.enumerator(atPath: path) else { return [] }
+extension FileManager {
+    func listFiles(at path: String) -> [String] {
+        let path = path.isEmpty ? currentDirectoryPath : path
+        guard let enumerator = enumerator(atPath: path) else { return [] }
 
         var listing: [String] = []
 
         while let item = enumerator.nextObject() as? String {
             var isDirectory: ObjCBool = false
-            guard fileManager.fileExists(atPath: item, isDirectory: &isDirectory) else { continue }
+            guard fileExists(atPath: item, isDirectory: &isDirectory) else { continue }
 
             guard !isDirectory.boolValue else { continue }
 
@@ -57,9 +55,5 @@ struct FileHandler {
         }
 
         return listing
-    }
-
-    func contents(atPath path: String) -> Data? {
-        return fileManager.contents(atPath: path)
     }
 }
