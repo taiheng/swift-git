@@ -1,6 +1,6 @@
-refactor: Rename FileHandler to PathBuilder
+feat: Modify HEAD through a lockfile
 
-Remove wrapped functions of FileManager and inject that directly
-in objects that require file handling. This struct now
-exclusively helps to build the paths used throughout the
-project.
+Implement a lockfile through the filesystem that performs the
+file existence check and exclusive lock atomically. This requires
+use of the FileHandle and FileDescriptor API which is the low level
+file access interface to the C methods.

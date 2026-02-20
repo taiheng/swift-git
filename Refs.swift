@@ -20,9 +20,12 @@ struct Refs {
 
     func updateHead(commitID: String) throws {
         let headURL = pathBuilder.headPath()
-        try commitID.write(to: headURL,
-                           atomically: true,
-                           encoding: .utf8)
+        var lockfile = Lockfile(path: headURL)
+
+        let isLocked = try lockfile.holdForUpdate()
+        guard isLocked else { return }
+        try lockfile.write(commitID)
+        try lockfile.commit()
     }
 
     func readHead() -> String? {
@@ -31,6 +34,6 @@ struct Refs {
         guard let headData = fileManager.contents(atPath: headPath.relativePath) else { return nil }
         guard let headString = String(data: headData, encoding: .utf8) else { return nil }
 
-        return headString
+        return headString.trimmingCharacters(in: .whitespacesAndNewlines)
     }
 }
