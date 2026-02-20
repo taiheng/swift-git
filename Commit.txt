@@ -1,6 +1,4 @@
-feat: Modify HEAD through a lockfile
+feat: Skip already existing files
 
-Implement a lockfile through the filesystem that performs the
-file existence check and exclusive lock atomically. This requires
-use of the FileHandle and FileDescriptor API which is the low level
-file access interface to the C methods.
+Previously each commit would write out contents of files again,
+this checks if a file already exists at that path and skips as needed.

@@ -37,6 +37,12 @@ struct Database {
         let folderURL = baseURL.appending(component: folderName)
         let fileURL = folderURL.appending(component: fileName)
 
+        let fileExists = fileManager.fileExists(atPath: fileURL.path(percentEncoded: false))
+        guard !fileExists else {
+            print("File alread exists at \(fileURL.path(percentEncoded: false)), skipping")
+            return
+        }
+
         try? fileManager.createDirectory(at: folderURL, withIntermediateDirectories: true)
 
         guard let compressed = try? ZLib.compress(content, level: .bestSpeed) else { return }
