@@ -15,7 +15,8 @@ struct Tree: Storable {
     var data: Data
 
     private struct Constants {
-        static let mode = "100644"
+        static let regularMode = "100644"
+        static let executableMode = "100755"
     }
 
     init(entries: [Entry]) throws {
@@ -25,7 +26,8 @@ struct Tree: Storable {
         let treeContent = entries.sorted { a, b in
             a.path < b.path
         }.compactMap { (entry) -> Data? in
-            guard var data = "\(Constants.mode) \(entry.path)\0".data(using: .utf8) else { return nil }
+            let fileMode = entry.permissions.isUserExecutable ? Constants.executableMode : Constants.regularMode
+            guard var data = "\(fileMode) \(entry.path)\0".data(using: .utf8) else { return nil }
             data.append(contentsOf: entry.id)
             return data
         }.reduce(Data()) { partialResult, dataSegment in

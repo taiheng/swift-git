@@ -49,9 +49,10 @@ struct CommitCommand: ParsableCommand {
         let entries = try files.compactMap { (file) -> Tree.Entry? in
             guard let data = workspace.fileData(at: file) else { return nil }
             guard let blob = try? Blob(data) else { return nil }
+            let permissions = workspace.filePermissions(at: file)
             let entryID = try database.store(blob: blob)
 
-            return Tree.Entry(id: entryID, path: file)
+            return Tree.Entry(id: entryID, path: file, permissions: permissions)
         }
 
         let tree = try Tree(entries: entries)

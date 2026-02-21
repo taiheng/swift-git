@@ -30,4 +30,12 @@ struct Workspace {
     func fileData(at path: String) -> Data? {
         fileManager.contents(atPath: path)
     }
+
+    func filePermissions(at path: String) -> Int {
+        let attributes = (try? fileManager.attributesOfItem(atPath: path)) as? NSDictionary
+
+        let permissions = attributes?.filePosixPermissions()
+
+        return permissions ?? 0
+    }
 }

@@ -12,5 +12,6 @@ extension Tree {
     struct Entry: Identifiable {
         let id: Insecure.SHA1Digest
         let path: String
+        let permissions: Int
     }
 }
