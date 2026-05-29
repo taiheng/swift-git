@@ -1,1 +1,1 @@
-chore: Add README
+chore: Add swift-collections to dependencies
