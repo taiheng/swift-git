@@ -55,8 +55,8 @@ struct CommitCommand: ParsableCommand {
             return Tree.Entry(id: entryID, path: file, permissions: permissions)
         }
 
-        let tree = try Tree(entries: entries)
-        let treeID = try database.store(blob: tree)
+        let tree = Tree(entries: entries)
+        let treeID = try tree.traverse(closure: database.store)
 
         let parent = refs.readHead()
         let author = Author(name: name, email: email, timestamp: .now)
@@ -72,7 +72,7 @@ struct CommitCommand: ParsableCommand {
                                             atomically: true,
                                             encoding: .utf8)
 
-        try refs.updateHead(commitID: commitID.hexEncodedString)
+        try? refs.updateHead(commitID: commitID.hexEncodedString)
 
         if parent == nil {
             print("(root-commit) \(commitID)")

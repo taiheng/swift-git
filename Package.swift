@@ -20,8 +20,13 @@ let package = Package(
                 .product(name: "ArgumentParser", package: "swift-argument-parser"),
                 .product(name: "Collections", package: "swift-collections"),
                 .product(name: "SwiftZlib", package: "swift-zlib")
-            ],
-            path: "."
+            ]
+        ),
+        .testTarget(
+            name: "JitTests",
+            dependencies: [
+                .target(name: "jit")
+            ]
         )
     ]
 )

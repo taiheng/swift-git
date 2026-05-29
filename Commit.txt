@@ -1,1 +1,5 @@
-chore: Add swift-collections to dependencies
+feat: Add proper handling of folder trees
+
+This properly stores Trees recursively such that each folder is a tree with
+its own contents. Each subtree calculates its own hash so that its parent can
+complete its calculation
