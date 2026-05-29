@@ -1,7 +1,1 @@
-feat: Remove hardcoding of file mode when saving tree contents
-
-Initially every file is stored in 'regular' mode which is equal to
-'644' meaning it is readable/writable by the user and readable by
-everything else. This change now checks the mode of the file as it
-is being saved and either saves it as executable ('755') or
-regular ('644')
+chore: Set better error messages for BlobError

@@ -8,9 +8,19 @@
 import Foundation
 import CryptoKit
 
-enum BlobError: Error {
+enum BlobError: Error, CustomStringConvertible {
     case digestError
     case contentError
+
+    var description: String {
+        switch self {
+        case .digestError:
+            return "Could not generate SHA1 digest for blob."
+
+        case .contentError:
+            return "Blob could not be encoded to utf8 data"
+        }
+    }
 }
 
 enum ObjectType: String {
