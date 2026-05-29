@@ -1,1 +1,1 @@
-chore: Set better error messages for BlobError
+chore: Add README
