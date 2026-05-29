@@ -39,7 +39,7 @@ struct Database {
 
         let fileExists = fileManager.fileExists(atPath: fileURL.path(percentEncoded: false))
         guard !fileExists else {
-            print("File alread exists at \(fileURL.path(percentEncoded: false)), skipping")
+            print("File already exists at \(fileURL.path(percentEncoded: false)), skipping")
             return
         }
 
