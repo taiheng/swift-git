@@ -6,6 +6,18 @@
 //
 
 import Foundation
+import System
+
+enum WorkspaceError: Error, CustomStringConvertible {
+    case fileStatError(path: String)
+
+    var description: String {
+        switch self {
+        case .fileStatError(let path):
+            return "Unable to stat file \(path)"
+        }
+    }
+}
 
 struct Workspace {
     let fileManager: FileManager
@@ -25,6 +37,28 @@ struct Workspace {
                 path.hasPrefix($0)
             }.reduce(false) { return $0 || $1 }
         }
+    }
+
+    func statFile(path: String) throws(WorkspaceError) -> Stat {
+        var path = path
+        var result: Int32 = 0
+        var fileStat: Stat
+
+        let statStruct = UnsafeMutablePointer<stat>.allocate(capacity: 1)
+        defer { statStruct.deallocate() }
+
+        result = stat(path, statStruct)
+
+        if result != -1 {
+            print(path)
+            print(statStruct.pointee)
+            fileStat = Stat(stat: statStruct.pointee)
+        } else {
+            perror("stat:")
+            throw .fileStatError(path: path)
+        }
+
+        return fileStat
     }
 
     func fileData(at path: String) -> Data? {

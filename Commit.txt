@@ -1,1 +1,11 @@
-chore: Reorganize source files into folders
+feat: Add function to workspace to obtain full stat information
+
+Until now we could use the higher level abstraction in FileManager.getAttributes
+to obtain the posix permissions of the file, which was all that was required to
+implement commit. However, the index will be added in the coming commits and
+this requires more detailed information for each file.
+
+The full stat information is not as easy to obtain and requires diving down into
+the c API for each file to obtain information such as mTime, cTime and inode.
+The full list of information that will be required is detailed in the Stat
+struct.
